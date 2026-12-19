@@ -1,0 +1,767 @@
+# **Final implementation plan: Personal AI Job Application Assistant**
+
+
+
+Recommended architecture finalized
+
+Local-first Chrome extension
+
+
+
+The objective is to build a personal Chrome extension that can handle job applications across different companies, regardless of which ATS or career portal they use.
+
+The extension will maintain one master candidate profile, understand application forms, map fields intelligently, populate information, upload the appropriate resume, generate job-specific answers when needed, and manage multi-step applications.
+
+My recommended approach is to build a **generic application automation engine with dedicated ATS adapters**, not a collection of company-specific automation scripts.
+
+## **1. Final product scope**
+
+The extension will have six principal capabilities.
+
+**Personal AI Job Application Assistant**
+
+MVP definition
+
+**Candidate profile**
+
+One verified professional profile with multiple resume variants.
+
+**Form intelligence**
+
+Identify fields, labels, types and application steps.
+
+**Smart autofill**
+
+Map profile information and attach relevant documents.
+
+**AI answer generation**
+
+Generate relevant answers based on the JD and verified experience.
+
+**Multi-step automation**
+
+Continue through authenticated and dynamically rendered applications.
+
+**Application tracker**
+
+Record progress, submitted applications and confirmation status.
+
+### **Operating principle**
+
+The workflow should look like this:
+
+1. You open a company's career page.
+2. The extension identifies the portal and job description.
+3. You click **Scan Application**.
+4. It identifies the fields and maps them to your candidate profile.
+5. It populates fields and uploads your selected resume.
+6. It generates drafts for custom questions.
+7. It checks for missing information and validation errors.
+8. You review the application and authorize submission.
+9. It records the application and its status.
+
+For Workday, it should also remember progress between application steps and browser sessions.
+
+## **2. ATS compatibility strategy**
+
+These five portal families should drive our initial development and testing.
+
+| Platform                 | Real-world example        | Implementation priority |
+| ------------------------ | ------------------------- | ----------------------- |
+| Teamtailor               | TeamViewer                | P0                      |
+| AtomsHR                  | TAAS Partners             | P0                      |
+| Workday Recruiting       | Adobe and other employers | P0                      |
+| Ericsson PCS career site | Ericsson                  | P1                      |
+| SAP-hosted career site   | Fujitsu                   | P1                      |
+| Generic HTML/React       | Other companies           | P0 foundation           |
+
+The platform identification is based on the inspected public career pages:
+
+- TeamViewer explicitly identifies Teamtailor as a site vendor and exposes an Apply Now flow with a loading application modal.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://careers.teamviewer.com\&sz=32)
+
+  TeamViewer Germany GmbH+1
+
+- AtomsHR is its own recruiting platform, and TAAS Partners uses its branded application portal.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://taaspartners.com\&sz=32)
+
+  TAAS Partners+1
+
+- Ericsson's page metadata identifies its product as PCS. We should build an Ericsson PCS-specific adapter without assuming a different ATS vendor.&#x20;
+
+- Fujitsu identifies SAP as its career-site service provider. We should implement an SAP career-site adapter and confirm the exact application flow during browser testing.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://www.jobs.global.fujitsu.com\&sz=32)
+
+  FUJITSU LIMITED
+
+
+
+Workday should be treated separately because authentication, custom fields and multiple application stages make it substantially more complex.
+
+**Important:** The exact live form fields for AtomsHR, Fujitsu and Ericsson still need to be inspected in an authenticated browser session. We shouldn't assume that every company's configured application form is identical.
+
+## **3. Technical architecture**
+
+### **Technology choices**
+
+| Layer               | Technology                | Decision                        |
+| ------------------- | ------------------------- | ------------------------------- |
+| Extension           | Chrome Manifest V3        | Required                        |
+| Extension framework | WXT                       | Development and packaging       |
+| Language            | TypeScript                | All application logic           |
+| UI                  | React                     | Profile and review interface    |
+| DOM interaction     | Native JavaScript         | Form detection and filling      |
+| Validation          | Zod                       | Profile and field validation    |
+| Structured storage  | IndexedDB                 | Profile and application history |
+| Document storage    | Encrypted IndexedDB blobs | Resumes and cover letters       |
+| Encryption          | Web Crypto API            | Protect personal information    |
+| AI integration      | Optional LLM API          | Custom job application answers  |
+| Testing             | Playwright                | Automated browser testing       |
+
+I recommend WXT because it provides a structured development environment for Chrome extensions without requiring us to manually manage every build and extension entry point.
+
+We will use Chrome Manifest V3, including its service-worker-based background architecture. Chrome's documentation also requires us to respect the separation between service workers and webpage DOM access.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developer.chrome.google.cn\&sz=32)
+
+Chrome for Developers+1
+
+
+
+### **Component architecture**
+
+\#chatgpt-mermaid-\_r_3c7\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_3c7\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3c7\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3c7\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_3c7\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_3c7\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_3c7\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_3c7\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_3c7\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_3c7\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3c7\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3c7\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_3c7\_ p{margin:0;}#chatgpt-mermaid-\_r_3c7\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_3c7\_ .label text,#chatgpt-mermaid-\_r_3c7\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .node rect,#chatgpt-mermaid-\_r_3c7\_ .node circle,#chatgpt-mermaid-\_r_3c7\_ .node ellipse,#chatgpt-mermaid-\_r_3c7\_ .node polygon,#chatgpt-mermaid-\_r_3c7\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .rough-node .label text,#chatgpt-mermaid-\_r_3c7\_ .node .label text,#chatgpt-mermaid-\_r_3c7\_ .image-shape .label,#chatgpt-mermaid-\_r_3c7\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_3c7\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .rough-node .label,#chatgpt-mermaid-\_r_3c7\_ .node .label,#chatgpt-mermaid-\_r_3c7\_ .image-shape .label,#chatgpt-mermaid-\_r_3c7\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_3c7\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_3c7\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3c7\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3c7\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_3c7\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_3c7\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3c7\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3c7\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_3c7\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_3c7\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3c7\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_3c7\_ .icon-shape,#chatgpt-mermaid-\_r_3c7\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_3c7\_ .icon-shape p,#chatgpt-mermaid-\_r_3c7\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_3c7\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_3c7\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3c7\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_3c7\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_3c7\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_3c7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_3c7\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_3c7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_3c7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3c7\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_3c7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3c7\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_3c7\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_3c7\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_3c7\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_3c7\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .node rect,#chatgpt-mermaid-\_r_3c7\_ .node circle,#chatgpt-mermaid-\_r_3c7\_ .node ellipse,#chatgpt-mermaid-\_r_3c7\_ .node polygon,#chatgpt-mermaid-\_r_3c7\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_3c7\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_3c7\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_3c7\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_3c7\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3c7\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Company Career WebsiteContent ScriptATS Detection EngineATS Adapter RegistryTeamtailor AdapterAtomsHR AdapterWorkday AdapterSAP AdapterEricsson PCS AdapterGeneric AdapterNormalized Form SchemaIntelligent Field MapperCandidate ProfileAnswer LibraryOptional AI Answer EngineValidation EngineForm Filling EngineReview InterfaceUser Authorized SubmissionApplication TrackerMV3 Service WorkerEncrypted Local Database
+
+### **Component responsibilities**
+
+**1. ATS Detection Engine**
+
+Identifies which portal is being used.
+
+It should examine:
+
+- Domain and URL patterns.
+- Page metadata.
+- Known ATS-specific DOM elements.
+- Form structure.
+- Application modal and iframe presence.
+- Application state and authentication status.
+
+Domain detection alone is insufficient. Some companies host custom interfaces on their own domains.
+
+**2. ATS Adapter Registry**
+
+Every ATS implements a common contract.
+
+```
+interface ATSAdapter {
+    canHandle(context: PageContext): boolean;
+
+    detectPage(): Promise<PageType>;
+
+    extractFields(): Promise<FormField[]>;
+
+    fillField(
+        field: FormField,
+        value: unknown
+    ): Promise<FillResult>;
+
+    getApplicationState(): Promise<ApplicationState>;
+
+    navigateToNextStep?(): Promise<NavigationResult>;
+
+    uploadResume?(
+        file: ResumeFile
+    ): Promise<FillResult>;
+}
+```
+
+Individual implementations will handle platform-specific requirements.
+
+For example, the Workday adapter handles authentication-state detection and multi-step application flows, whereas the Teamtailor adapter handles dynamically loaded application modals.
+
+**3. Generic Form Detection Engine**
+
+This is our most reusable component.
+
+It should identify:
+
+| Element       | Detection mechanism              |
+| ------------- | -------------------------------- |
+| Textbox       | `input[type=text]`               |
+| Email         | `input[type=email]`              |
+| Telephone     | `input[type=tel]`                |
+| Number        | `input[type=number]`             |
+| Textarea      | `textarea`                       |
+| Dropdown      | `select`, custom combobox        |
+| Radio         | `input[type=radio]`              |
+| Checkbox      | `input[type=checkbox]`           |
+| File upload   | `input[type=file]`               |
+| Custom fields | ARIA roles and DOM relationships |
+
+It should also extract field labels, placeholders, descriptions, required status, available dropdown options and section headings.
+
+A `MutationObserver` will detect fields that appear dynamically after the initial page load.
+
+We also need to account for shadow DOM and embedded frames. Cross-origin frames must be handled only when the extension has the relevant permissions and can actually access the frame.
+
+### **4. Intelligent field mapping engine**
+
+Every detected field should be converted into a normalized field representation.
+
+For example:
+
+```
+{
+  "label": "Overall Work Experience",
+  "name": "total_exp",
+  "type": "number",
+  "required": true,
+  "options": [],
+  "canonicalField": "employment.totalExperience"
+}
+```
+
+The mapper should use the following sequence:
+
+**Level 1 — Deterministic matching**
+
+Automatic
+
+Exact IDs, names, labels and predefined aliases.
+
+**Level 2 — Semantic matching**
+
+Automatic when confident
+
+Similarity between field descriptions, labels and canonical profile fields.
+
+**Level 3 — AI-assisted matching**
+
+Review required
+
+LLM identifies unusual questions and suggests an appropriate mapping.
+
+Suggested confidence thresholds:
+
+| Confidence | Behaviour                             |
+| ---------- | ------------------------------------- |
+| 95–100%    | Autofill                              |
+| 75–94%     | Autofill with visual review indicator |
+| Below 75%  | Ask for manual confirmation           |
+
+Confidence alone must not override field semantics. For example, consent, legal declarations and work authorization should always receive explicit user review.
+
+## **4. Candidate profile and database design**
+
+The candidate profile is the most important reusable asset.
+
+We should create it once and make all ATS adapters consume the same schema.
+
+### **Master profile**
+
+| Entity              | Information                                                   |
+| ------------------- | ------------------------------------------------------------- |
+| Candidate           | Name, email, phone, address                                   |
+| ProfessionalProfile | Total experience, current designation, current employer       |
+| EmploymentHistory   | Employer, designation, start date, end date, responsibilities |
+| Education           | Degree, institution, graduation year                          |
+| Skills              | Skill, category, proficiency                                  |
+| Preferences         | Expected CTC, notice period, preferred locations              |
+| Eligibility         | Work authorization and sponsorship answers                    |
+| SocialProfiles      | LinkedIn, GitHub, portfolio                                   |
+| Documents           | Resume variants and cover letters                             |
+| AnswerLibrary       | Approved reusable application responses                       |
+
+### **Multiple resume management**
+
+This is essential.
+
+The extension should allow you to maintain different resume versions.
+
+For example:
+
+**AI Architect Resume**
+
+Agentic AI, GenAI, RAG, enterprise architecture
+
+Active variant
+
+**Technical Lead Resume**
+
+Software architecture, .NET, distributed systems
+
+**AI Engineering Resume**
+
+LLM engineering, inference systems, Python
+
+The resume selector will analyse the job description and recommend the most relevant version.
+
+It should not modify the original uploaded resume. Resume tailoring can be an additional capability later.
+
+### **Application history schema**
+
+Each application should have:
+
+```
+interface JobApplication {
+    id: string;
+    company: string;
+    jobTitle: string;
+    jobUrl: string;
+    requisitionId?: string;
+    atsType: string;
+
+    selectedResumeId?: string;
+
+    status:
+        | "detected"
+        | "in_progress"
+        | "needs_review"
+        | "submitted"
+        | "failed";
+
+    completedSteps: string[];
+    pendingFields: string[];
+
+    createdAt: string;
+    updatedAt: string;
+    submittedAt?: string;
+}
+```
+
+For Workday, `completedSteps` and `pendingFields` are especially important.
+
+We should also persist the last application step and a field-level completion snapshot, allowing the extension to resume after navigating away or restarting Chrome.
+
+Do not mark an application as submitted merely because the Submit button was clicked. Look for a visible confirmation or another reliable success signal.
+
+## **5. Dedicated implementation of each ATS adapter**
+
+This is how I would approach each portal technically.
+
+| ATS          | Special implementation                                                           |
+| ------------ | -------------------------------------------------------------------------------- |
+| Teamtailor   | Detect Apply Now modal, dynamically loaded forms and custom application controls |
+| AtomsHR      | Dedicated field mapping for its native application interface                     |
+| Workday      | Authentication-aware, multi-page application state machine                       |
+| Ericsson PCS | Dynamic career-page components and custom application workflow                   |
+| Fujitsu SAP  | SAP-hosted candidate application and profile workflow                            |
+| Generic      | Semantic DOM extraction and custom React controls                                |
+
+### **Workday deserves its own state machine**
+
+\#chatgpt-mermaid-\_r_3d2\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_3d2\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3d2\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3d2\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_3d2\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_3d2\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_3d2\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_3d2\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_3d2\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_3d2\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3d2\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3d2\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_3d2\_ p{margin:0;}#chatgpt-mermaid-\_r_3d2\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_3d2\_ .label text,#chatgpt-mermaid-\_r_3d2\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .node rect,#chatgpt-mermaid-\_r_3d2\_ .node circle,#chatgpt-mermaid-\_r_3d2\_ .node ellipse,#chatgpt-mermaid-\_r_3d2\_ .node polygon,#chatgpt-mermaid-\_r_3d2\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .rough-node .label text,#chatgpt-mermaid-\_r_3d2\_ .node .label text,#chatgpt-mermaid-\_r_3d2\_ .image-shape .label,#chatgpt-mermaid-\_r_3d2\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_3d2\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .rough-node .label,#chatgpt-mermaid-\_r_3d2\_ .node .label,#chatgpt-mermaid-\_r_3d2\_ .image-shape .label,#chatgpt-mermaid-\_r_3d2\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_3d2\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_3d2\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3d2\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3d2\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_3d2\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_3d2\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3d2\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3d2\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_3d2\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_3d2\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_3d2\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_3d2\_ .icon-shape,#chatgpt-mermaid-\_r_3d2\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_3d2\_ .icon-shape p,#chatgpt-mermaid-\_r_3d2\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_3d2\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_3d2\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_3d2\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_3d2\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_3d2\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_3d2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_3d2\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_3d2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_3d2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3d2\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_3d2\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3d2\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_3d2\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_3d2\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_3d2\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_3d2\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .node rect,#chatgpt-mermaid-\_r_3d2\_ .node circle,#chatgpt-mermaid-\_r_3d2\_ .node ellipse,#chatgpt-mermaid-\_r_3d2\_ .node polygon,#chatgpt-mermaid-\_r_3d2\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_3d2\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_3d2\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_3d2\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_3d2\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_3d2\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Open Workday JobAuthenticated?User signs inUser completes MFA /verificationDetect applicationMy InformationMy ExperienceApplication QuestionsAdditional InformationReview ApplicationUser Authorizes SubmitVerify ConfirmationSave Application HistoryPersist ProgressNoYes
+
+The extension must never take control of passwords, OTPs or authentication credentials. It should operate inside your existing authenticated session.
+
+Also, Workday's Candidate Profile feature is planned for eligible tenants in March 2027. It may eventually offer its own reusable candidate-profile autofill, but our adapter should work independently of that feature.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://community-content.workday.com\&sz=32)
+
+community-content.workday.com
+
+
+
+## **6. Form filling and document upload implementation**
+
+This is where many basic autofill extensions fail.
+
+Modern application forms are often rendered using React or Angular. Assigning a value directly to an input does not always update the framework's internal state.
+
+Our filling engine needs to:
+
+1. Identify the actual form control.
+2. Read its current value and field type.
+3. Set values using the appropriate native input setter.
+4. Dispatch the appropriate `input` and `change` events.
+5. Trigger suitable interactions for custom dropdowns.
+6. Wait for framework updates.
+7. Verify that the populated value remains present.
+
+For dynamic fields, it should recheck the DOM after dependent selections.
+
+### **Resume upload**
+
+The document manager will allow you to import resumes and cover letters once.
+
+The extension can store document content locally and create a `File` object when filling a compatible upload control. It can then attempt to populate the file input using a `DataTransfer`-based mechanism.
+
+However, browser and ATS behaviour can differ. Each adapter must test this mechanism. Where it is rejected, the extension should open the normal file picker or ask you to upload manually.
+
+It must never attempt to access arbitrary local file paths without the user's permission.
+
+### **Form validation**
+
+Before moving to the next application step, check:
+
+- Required fields are populated.
+- Email and phone formats are valid.
+- Numeric fields contain acceptable values.
+- Dropdown selections match available options.
+- Resume upload has succeeded.
+- Required consent fields have been handled.
+- No visible validation errors remain.
+
+## **7. AI-powered application question engine**
+
+I would add AI, but I would not make AI the core of the autofill engine.
+
+The deterministic mapper should handle most fields.
+
+AI should handle the questions that need professional context and reasoning.
+
+### **Example workflow**
+
+Suppose a company asks:
+
+"Describe your experience in designing enterprise AI platforms."
+
+The engine will receive:
+
+**Context supplied to the answer generator**
+
+Job description
+
+Enterprise AI platform architecture, orchestration, model integrations and governance.
+
+Verified candidate information
+
+- Professional experience and responsibilities.
+- Relevant AI architecture projects.
+- Production LLM integrations.
+- Verified skills and technologies.
+
+Approved previous answers
+
+Relevant answers from your answer library.
+
+The answer generator then produces a draft that you can review and edit.
+
+### **AI answer categories**
+
+| Category                          | Treatment                                 |
+| --------------------------------- | ----------------------------------------- |
+| Professional experience           | Generate from verified profile            |
+| Technical architecture            | Generate from documented projects         |
+| Why this company?                 | Generate using JD and company context     |
+| Leadership experience             | Generate from verified employment history |
+| Salary expectations               | Use configured preference                 |
+| Notice period                     | Use configured preference                 |
+| Work authorization                | User-confirmed answer                     |
+| Legal declarations                | User-confirmed answer                     |
+| Voluntary demographic disclosures | Leave to the user                         |
+
+### **Cost-conscious AI implementation**
+
+My recommendation:
+
+- No AI API calls for ordinary field mapping.
+- Reuse approved answers whenever possible.
+- Generate answers only for questions not covered by the library.
+- Send only the relevant professional information to the AI service.
+- Allow an optional user-configured API provider.
+- Do not make AI a requirement for the extension to function.
+
+This allows the extension to remain useful even when no AI service is configured.
+
+## **8. Security, privacy and browser permissions**
+
+I recommend a local-first implementation.
+
+
+
+Default architecture
+
+&#x20;No mandatory backend, no subscription, no centralized database.
+
+
+
+### **Storage strategy**
+
+| Data                    | Storage                   |
+| ----------------------- | ------------------------- |
+| Profile                 | Encrypted IndexedDB       |
+| Employment history      | Encrypted IndexedDB       |
+| Resume PDFs             | Encrypted IndexedDB blobs |
+| Answer library          | Encrypted IndexedDB       |
+| Application history     | Encrypted IndexedDB       |
+| UI preferences          | `chrome.storage.local`    |
+| Temporary session state | `chrome.storage.session`  |
+
+Chrome's storage API supports extension-specific local, synchronized and session storage, but its documentation does not promise encryption of stored values. We should not use ordinary storage as a secure vault.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developer.chrome.com\&sz=32)
+
+Chrome for Developers+1
+
+
+
+For personal information, use AES-GCM encryption with a key derived from a user passphrase. Keep the decrypted key in memory rather than saving the passphrase or encryption key alongside the encrypted records.
+
+### **Chrome permissions**
+
+Start with:
+
+```
+{
+  "manifest_version": 3,
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "sidePanel"
+  ]
+}
+```
+
+Use optional host permissions for supported ATS websites.
+
+For example:
+
+```
+{
+  "optional_host_permissions": [
+    "https://careers.teamviewer.com/*",
+    "https://app.atomshr.com/*",
+    "https://jobs.ericsson.com/*",
+    "https://www.jobs.global.fujitsu.com/*",
+    "https://*.myworkdayjobs.com/*"
+  ]
+}
+```
+
+Additional permissions should be requested only when needed and explained to the user.
+
+These patterns are illustrative; the final manifest will need to be matched to the actual deployment and host-permission request flow.
+
+**Security boundaries:**
+
+- No password collection.
+- No OTP or MFA interception.
+- No CAPTCHA bypass.
+- No automated access to restricted employer APIs.
+- No hidden submissions.
+- No sending the entire profile to external AI services by default.
+
+## **9. Final development phases**
+
+This is the development sequence I recommend.
+
+## **Implementation roadmap**
+
+1. **Phase 0 — Project foundation**
+
+   Mandatory foundation
+
+   Establish WXT, React, TypeScript, Manifest V3, extension messaging, side panel, permissions and test environment.
+
+   Deliverable: Loadable Chrome extension with a basic interface.
+2. **Phase 1 — Candidate profile and local database**
+
+   Build profile management, employment history, education, skills, preferences, resume variants, answer library and encrypted local storage.
+
+   Deliverable: Fully populated master candidate profile.
+3. **Phase 2 — Generic form detection and filling**
+
+   Build DOM detection, canonical field schema, deterministic mapping, field population, dynamic field observation, validation and field-level confidence reporting.
+
+   Deliverable: Working autofill on generic test application pages.
+4. **Phase 3 — First ATS adapters**
+
+   Implement Teamtailor and AtomsHR adapters, then Ericsson PCS and the SAP-hosted career portal.
+
+   Deliverable: Initial compatibility with the four supplied career portals.
+5. **Phase 4 — Workday adapter**
+
+   Implement tenant detection, authenticated-session handling, step detection, application progress persistence, dynamic form handling and review workflow.
+
+   Deliverable: Multi-step Workday application automation across supported employer tenants.
+6. **Phase 5 — AI answer generation and resume selection**
+
+   Add JD extraction, resume recommendation, customized answer generation, approved answer reuse and answer validation.
+
+   Deliverable: Intelligent job-specific application assistance.
+7. **Phase 6 — Application submission and tracking**
+
+   Implement final review, explicit submission authorization, confirmation detection, duplicate detection and application history.
+
+   Deliverable: Complete personal application automation workflow.
+
+The adapter interfaces and Workday state-management foundation should be designed during Phase 0–2, even though full Workday implementation happens in Phase 4.
+
+## **10. Testing and acceptance criteria**
+
+We should build test pages rather than repeatedly experimenting with live job applications.
+
+### **Test coverage**
+
+| Test scenario          | Expected outcome                       |
+| ---------------------- | -------------------------------------- |
+| Standard HTML form     | Correct fields detected and populated  |
+| React-controlled form  | Values persist after framework updates |
+| Dynamic modal          | Form detected after Apply click        |
+| Custom dropdown        | Correct option selected                |
+| Resume upload          | Correct document attached              |
+| Multi-step form        | Progress saved and continued           |
+| Authenticated Workday  | Works after manual login               |
+| Invalid field          | Detected and flagged                   |
+| Missing required field | Submission blocked                     |
+| Repeated application   | Duplicate warning shown                |
+| Browser restart        | Application progress restored          |
+
+### **Definition of done**
+
+The first production-ready release should meet these conditions:
+
+- All known fields are correctly mapped or flagged.
+- No unsupported information is invented.
+- Values remain populated after dynamic framework updates.
+- Resume selection is accurate.
+- Workday progress survives browser restarts.
+- Unsupported fields have a manual fallback.
+- Final submission requires authorization.
+- Application history reflects actual submission status.
+
+For the five initial portal families, we should maintain separate Playwright test suites, with manual end-to-end validation on actual career pages.
+
+## **11. Proposed source-code structure**
+
+I recommend keeping the code modular from day one.
+
+```
+job-application-assistant/
+│
+├── entrypoints/
+│   ├── background.ts
+│   ├── content.ts
+│   ├── popup/
+│   └── sidepanel/
+│
+├── src/
+│   ├── core/
+│   │   ├── ats-detector.ts
+│   │   ├── adapter-registry.ts
+│   │   ├── form-detector.ts
+│   │   ├── field-extractor.ts
+│   │   ├── field-mapper.ts
+│   │   ├── form-filler.ts
+│   │   └── validation-engine.ts
+│   │
+│   ├── adapters/
+│   │   ├── teamtailor/
+│   │   ├── atomshr/
+│   │   ├── workday/
+│   │   ├── sap/
+│   │   ├── ericsson-pcs/
+│   │   └── generic/
+│   │
+│   ├── profile/
+│   │   ├── candidate-profile.ts
+│   │   ├── employment.ts
+│   │   ├── education.ts
+│   │   ├── preferences.ts
+│   │   └── answer-library.ts
+│   │
+│   ├── documents/
+│   │   ├── resume-manager.ts
+│   │   └── document-selector.ts
+│   │
+│   ├── ai/
+│   │   ├── jd-parser.ts
+│   │   ├── resume-selector.ts
+│   │   └── answer-generator.ts
+│   │
+│   ├── storage/
+│   │   ├── database.ts
+│   │   ├── encryption.ts
+│   │   └── application-state.ts
+│   │
+│   └── tracking/
+│       ├── application-manager.ts
+│       └── duplicate-detector.ts
+│
+├── tests/
+│   ├── fixtures/
+│   ├── teamtailor/
+│   ├── atomshr/
+│   ├── workday/
+│   ├── sap/
+│   ├── ericsson-pcs/
+│   └── generic/
+│
+├── package.json
+└── wxt.config.ts
+```
+
+This structure allows us to introduce additional ATS adapters without rewriting the application engine.
+
+## **12. What we should actually build first**
+
+I would not attempt to implement every feature simultaneously.
+
+The first usable release should contain:
+
+**MVP Release 1**
+
+First deliverable
+
+**Candidate management**
+
+- Master profile editor.
+- Employment and education history.
+- Skills and preferences.
+- Multiple resume uploads.
+- Reusable answers.
+
+**Autofill engine**
+
+- Generic form detection.
+- Semantic field mapping.
+- Dynamic form support.
+- React-compatible field filling.
+- Validation and confidence indicators.
+
+**Initial platform support**
+
+- Teamtailor.
+- AtomsHR.
+- Generic HTML/React forms.
+
+**User interface**
+
+- Chrome side panel.
+- Scan Application button.
+- Fill Application button.
+- Missing-field indicators.
+- Final review interface.
+
+Then Release 2 adds Workday and SAP support, multi-step persistence and Ericsson PCS compatibility. Release 3 adds AI-powered question answering and advanced tracking.
+
+One implementation detail: I would design the Workday and SAP adapter contracts from the beginning, rather than introducing them as architectural afterthoughts.
+
+Also, for Fujitsu, we have verified SAP as the career-site service provider, but should confirm the precise product and application selectors during live testing before naming the adapter specifically as SuccessFactors.
+
+## **Final architectural decisions**
+
+| Decision           | Selected approach                          |
+| ------------------ | ------------------------------------------ |
+| Product            | Personal Chrome extension                  |
+| Framework          | WXT + React + TypeScript                   |
+| Extension standard | Manifest V3                                |
+| Backend            | None initially                             |
+| Storage            | Local encrypted IndexedDB                  |
+| AI                 | Optional, user-configured provider         |
+| ATS architecture   | Dedicated adapters + generic engine        |
+| Resume management  | Multiple local versions                    |
+| Workday            | Authenticated multi-step automation        |
+| Submission         | User-authorized                            |
+| Testing            | Playwright + real portal validation        |
+| Hosting cost       | No mandatory recurring infrastructure cost |
+
+**My recommendation is to start implementation with Phase 0, Phase 1 and Phase 2 as one cohesive development milestone.** Once the profile, database and generic autofill engine are stable, integrating the first company portals becomes considerably easier.
+
+The most important engineering principle throughout this project: **the intelligence should live in the reusable application engine, not inside individual company-specific scripts.** That is what will let this extension work across hundreds of different career portals over time.

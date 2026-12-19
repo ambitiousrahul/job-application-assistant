@@ -1,0 +1,10 @@
+node_modules
+.output
+.wxt
+.env
+.env.local
+*.log
+playwright-report
+test-results
+tests/fixtures/dist
+web-ext.config.ts

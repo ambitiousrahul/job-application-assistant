@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><title>Custom dropdowns</title>
+    <style>[hidden] { display: none; } ul { border: 1px solid #ccc; list-style: none; padding: 0; } li { padding: 4px; }</style>
+  </head>
+  <body>
+    <form id="apply">
+      <label for="first">First name</label><input id="first" name="firstName" />
+      <label for="email">Email</label><input id="email" type="email" name="email" />
+
+      <label for="country">Country</label>
+      <input id="country" role="combobox" aria-expanded="false" aria-controls="country-list" autocomplete="off" />
+      <ul id="country-list" role="listbox" hidden></ul>
+
+      <span id="state-label">State</span>
+      <div id="state" role="combobox" tabindex="0" aria-labelledby="state-label" aria-expanded="false">Select</div>
+      <ul id="state-list" role="listbox" hidden>
+        <li role="option">Karnataka</li><li role="option">Maharashtra</li><li role="option">Tamil Nadu</li>
+      </ul>
+    </form>
+    <script>
+      const countries = ['Germany', 'India', 'Indonesia', 'United States'];
+      const input = document.getElementById('country');
+      const list = document.getElementById('country-list');
+      function render() {
+        const q = input.value.toLowerCase();
+        list.innerHTML = '';
+        countries.filter((c) => c.toLowerCase().includes(q)).forEach((c) => {
+          const li = document.createElement('li');
+          li.setAttribute('role', 'option');
+          li.textContent = c;
+          li.addEventListener('click', () => {
+            input.value = c;
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+          });
+          list.appendChild(li);
+        });
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      }
+      input.addEventListener('focus', render);
+      input.addEventListener('click', render);
+      input.addEventListener('input', render);
+
+      const state = document.getElementById('state');
+      const stateList = document.getElementById('state-list');
+      state.addEventListener('click', () => {
+        stateList.hidden = false;
+        state.setAttribute('aria-expanded', 'true');
+      });
+      stateList.querySelectorAll('li').forEach((li) =>
+        li.addEventListener('click', () => {
+          state.textContent = li.textContent;
+          stateList.hidden = true;
+          state.setAttribute('aria-expanded', 'false');
+        }),
+      );
+    </script>
+  </body>
+</html>

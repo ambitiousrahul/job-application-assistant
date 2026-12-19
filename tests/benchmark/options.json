@@ -1,0 +1,12 @@
+[
+  { "label": "Notice period", "profileValue": "30 days", "options": ["Immediate", "15 days", "30 days", "60 days", "90 days"], "expected": "30 days" },
+  { "label": "Country", "profileValue": "India", "options": ["United States", "India", "United Kingdom", "Germany"], "expected": "India" },
+  { "label": "Are you willing to relocate?", "profileValue": "yes", "options": ["Yes", "No"], "expected": "Yes" },
+  { "label": "Do you require visa sponsorship?", "profileValue": "no", "options": ["Yes, I will require sponsorship", "No, I do not require sponsorship"], "expected": "No, I do not require sponsorship" },
+  { "label": "Highest education level", "profileValue": "B.Tech in Computer Science", "options": ["High school", "Diploma", "Bachelor's degree", "Master's degree", "PhD"], "expected": "Bachelor's degree" },
+  { "label": "Total experience", "profileValue": "7.5 years", "options": ["0-2 years", "3-5 years", "6-8 years", "9+ years"], "expected": "6-8 years" },
+  { "label": "Country code", "profileValue": "+91", "options": ["+1 (United States)", "+44 (United Kingdom)", "+91 (India)", "+49 (Germany)"], "expected": "+91 (India)" },
+  { "label": "State", "profileValue": "Maharashtra", "options": ["Karnataka", "Maharashtra", "Tamil Nadu", "Delhi"], "expected": "Maharashtra" },
+  { "label": "Current CTC range", "profileValue": "20 LPA", "options": ["Below 10 LPA", "10-15 LPA", "15-25 LPA", "25+ LPA"], "expected": "15-25 LPA" },
+  { "label": "Are you legally authorized to work in this country?", "profileValue": "yes", "options": ["Yes", "No"], "expected": "Yes" }
+]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Careers</title></head>
+  <body>
+    <h1>Careers</h1>
+    <button id="open" type="button">Start application</button>
+    <div id="modal" role="dialog" aria-label="Application" hidden>
+      <form id="apply">
+        <h2>Quick apply</h2>
+        <label for="fn">First name</label><input id="fn" name="firstName" />
+        <label for="em">Email</label><input id="em" type="email" name="email" />
+        <label for="country">Country</label>
+        <select id="country" name="country">
+          <option value="">Select</option><option value="us">United States</option><option value="in">India</option>
+        </select>
+        <div id="slot"></div>
+      </form>
+    </div>
+    <script>
+      document.getElementById('open').addEventListener('click', () => {
+        setTimeout(() => (document.getElementById('modal').hidden = false), 200);
+      });
+      document.getElementById('country').addEventListener('change', (e) => {
+        const slot = document.getElementById('slot');
+        slot.innerHTML = '';
+        if (e.target.value !== 'in') return;
+        setTimeout(() => {
+          slot.innerHTML = '<label for="state">State</label><select id="state" name="state"><option value="">Select</option><option value="MH">Maharashtra</option><option value="KA">Karnataka</option></select>';
+        }, 150);
+      });
+    </script>
+  </body>
+</html>

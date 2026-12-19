@@ -1,0 +1,17 @@
+[
+  { "label": "Tell us your CTC expectations", "type": "text", "expected": "preferences.expectedCtc" },
+  { "label": "What are you currently drawing annually?", "type": "text", "expected": "preferences.currentCtc" },
+  { "label": "How soon can you join?", "type": "text", "expected": "preferences.noticePeriod" },
+  { "label": "Which city do you live in?", "type": "text", "expected": "candidate.city" },
+  { "label": "Years in the industry", "type": "number", "expected": "professional.totalExperience" },
+  { "label": "Will you now or in the future need us to sponsor your work visa?", "type": "radio", "expected": "eligibility.requiresSponsorship" },
+  { "label": "Are you open to moving to another city for this role?", "type": "radio", "expected": "preferences.willingToRelocate" },
+  { "label": "Link to your public code repositories", "type": "url", "placeholder": "https://", "expected": "social.github" },
+  { "label": "Where did you study?", "type": "text", "expected": "education.institution" },
+  { "label": "Which role are you in today?", "type": "text", "expected": "professional.currentDesignation" },
+  { "label": "Surname", "type": "text", "expected": "candidate.lastName" },
+  { "label": "Upload your CV", "type": "file", "expected": "documents.resume" },
+  { "label": "Why do you want to work here?", "type": "textarea", "expected": null },
+  { "label": "Favourite programming language", "type": "text", "expected": null },
+  { "label": "How did you hear about us?", "type": "text", "expected": null }
+]

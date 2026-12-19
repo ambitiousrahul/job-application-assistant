@@ -1,0 +1,200 @@
+{
+  "runDate": "2026-12-19T18:06:06.219Z",
+  "repeats": 1,
+  "temperature": 0,
+  "taskDescriptions": [
+    {
+      "id": "1",
+      "name": "Resume extraction",
+      "description": "3 resumes to structured profile JSON; exact name, email, skill and employer must match."
+    },
+    {
+      "id": "2",
+      "name": "Field mapping",
+      "description": "15 form-field labels to a canonical profile key, or \"none\" for open-ended questions."
+    },
+    {
+      "id": "3",
+      "name": "Option picking",
+      "description": "10 dropdown/radio choices matched to a profile value."
+    },
+    {
+      "id": "4",
+      "name": "Cover-letter draft",
+      "description": "One streamed draft; passes at 80+ characters."
+    }
+  ],
+  "models": [
+    {
+      "label": "Azure OpenAI / gpt-4o-mini",
+      "provider": "azure",
+      "status": "ok",
+      "note": "",
+      "local": false,
+      "tasks": [
+        {
+          "id": "1",
+          "name": "Resume extraction",
+          "kind": "json",
+          "success": 3,
+          "total": 3,
+          "firstPassValid": 3,
+          "finalValid": 3,
+          "p50Ms": 1897.1239999999998,
+          "p95Ms": 2372.5687,
+          "ttftMs": null,
+          "inputTokens": 1331,
+          "outputTokens": 371,
+          "costUsd": 0.00042225,
+          "note": ""
+        },
+        {
+          "id": "2",
+          "name": "Field mapping",
+          "kind": "json",
+          "success": 10,
+          "total": 15,
+          "firstPassValid": 15,
+          "finalValid": 15,
+          "p50Ms": 646.0075000000033,
+          "p95Ms": 925.9592999999986,
+          "ttftMs": null,
+          "inputTokens": 9259,
+          "outputTokens": 93,
+          "costUsd": 0.0014446499999999998,
+          "note": ""
+        },
+        {
+          "id": "3",
+          "name": "Option picking",
+          "kind": "json",
+          "success": 10,
+          "total": 10,
+          "firstPassValid": 10,
+          "finalValid": 10,
+          "p50Ms": 1036.9228000000003,
+          "p95Ms": 1513.178299999996,
+          "ttftMs": null,
+          "inputTokens": 1091,
+          "outputTokens": 71,
+          "costUsd": 0.00020625,
+          "note": ""
+        },
+        {
+          "id": "4",
+          "name": "Cover-letter draft",
+          "kind": "stream",
+          "success": 1,
+          "total": 1,
+          "firstPassValid": null,
+          "finalValid": null,
+          "p50Ms": 2149.7863999999972,
+          "p95Ms": 2149.7863999999972,
+          "ttftMs": 1271.2363999999943,
+          "inputTokens": 64,
+          "outputTokens": 126,
+          "costUsd": 0.00008519999999999998,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "label": "Ollama / llama3.2:latest",
+      "provider": "ollama",
+      "status": "ok",
+      "note": "",
+      "local": true,
+      "tasks": [
+        {
+          "id": "1",
+          "name": "Resume extraction",
+          "kind": "json",
+          "success": 3,
+          "total": 3,
+          "firstPassValid": 3,
+          "finalValid": 3,
+          "p50Ms": 24284.260500000004,
+          "p95Ms": 25680.840000000004,
+          "ttftMs": null,
+          "inputTokens": 517,
+          "outputTokens": 550,
+          "costUsd": 0,
+          "note": ""
+        },
+        {
+          "id": "2",
+          "name": "Field mapping",
+          "kind": "json",
+          "success": 11,
+          "total": 15,
+          "firstPassValid": 15,
+          "finalValid": 15,
+          "p50Ms": 1621.0315999999875,
+          "p95Ms": 12301.681699999986,
+          "ttftMs": null,
+          "inputTokens": 6305,
+          "outputTokens": 134,
+          "costUsd": 0,
+          "note": ""
+        },
+        {
+          "id": "3",
+          "name": "Option picking",
+          "kind": "json",
+          "success": 10,
+          "total": 10,
+          "firstPassValid": 10,
+          "finalValid": 10,
+          "p50Ms": 2266.3871000000217,
+          "p95Ms": 2965.7571999999927,
+          "ttftMs": null,
+          "inputTokens": 821,
+          "outputTokens": 94,
+          "costUsd": 0,
+          "note": ""
+        },
+        {
+          "id": "4",
+          "name": "Cover-letter draft",
+          "kind": "stream",
+          "success": 1,
+          "total": 1,
+          "firstPassValid": null,
+          "finalValid": null,
+          "p50Ms": 19992.693,
+          "p95Ms": 19992.693,
+          "ttftMs": 1870.504099999991,
+          "inputTokens": 81,
+          "outputTokens": 168,
+          "costUsd": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "label": "Rule-based mapper (no LLM)",
+      "provider": "rules",
+      "status": "ok",
+      "note": "Current autofill behaviour, shown as the Field mapping baseline.",
+      "local": true,
+      "tasks": [
+        {
+          "id": "2",
+          "name": "Field mapping",
+          "kind": "rules",
+          "success": 6,
+          "total": 15,
+          "firstPassValid": null,
+          "finalValid": null,
+          "p50Ms": 3.9746000000159256,
+          "p95Ms": 5.536599999992177,
+          "ttftMs": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "costUsd": 0,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

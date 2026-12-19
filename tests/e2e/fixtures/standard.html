@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Backend Engineer - Apply</title></head>
+  <body>
+    <h1>Apply for Backend Engineer</h1>
+    <form id="apply">
+      <label for="fn">First name *</label><input id="fn" name="firstName" required />
+      <label for="ln">Last name *</label><input id="ln" name="lastName" required />
+      <label for="em">Email address *</label><input id="em" type="email" name="email" required />
+      <label for="cc">Country code</label>
+      <select id="cc" name="countryCode">
+        <option value="">Select</option><option value="+1">United States (+1)</option><option value="+91">India (+91)</option>
+      </select>
+      <label for="ph">Phone number *</label><input id="ph" type="tel" name="phone" required />
+      <label for="city">City</label><input id="city" name="city" />
+      <label for="country">Country</label>
+      <select id="country" name="country">
+        <option value="">Select</option><option value="us">United States</option><option value="in">India</option><option value="de">Germany</option>
+      </select>
+      <label for="li">LinkedIn profile URL</label><input id="li" type="url" name="linkedin" />
+      <label for="exp">Total years of experience</label><input id="exp" type="number" name="experience" />
+      <label for="ectc">Expected CTC (LPA)</label><input id="ectc" name="expectedCtc" />
+      <fieldset>
+        <legend>Are you willing to relocate?</legend>
+        <label><input type="radio" name="relocate" value="yes" /> Yes</label>
+        <label><input type="radio" name="relocate" value="no" /> No</label>
+      </fieldset>
+      <fieldset>
+        <legend>Are you legally authorized to work in India?</legend>
+        <label><input type="radio" name="authorized" value="yes" /> Yes</label>
+        <label><input type="radio" name="authorized" value="no" /> No</label>
+      </fieldset>
+      <label for="resume">Resume / CV *</label><input id="resume" type="file" name="resume" required />
+      <label for="why">Why do you want to join us?</label><textarea id="why" name="why"></textarea>
+      <label><input id="terms" type="checkbox" name="terms" required /> I agree to the terms and conditions</label>
+      <button type="submit">Submit application</button>
+    </form>
+    <script>
+      window.__submitted = false;
+      document.getElementById('apply').addEventListener('submit', (e) => {
+        e.preventDefault();
+        window.__submitted = true;
+      });
+    </script>
+  </body>
+</html>
