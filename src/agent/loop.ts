@@ -1,0 +1,109 @@
+import { z } from 'zod';
+import { generateStructured, type LlmProvider } from '../llm/provider';
+import { TOOLS, type Tool, type ToolDeps } from './tools';
+
+export const MAX_STEPS = 6;
+
+export type Step =
+  | { kind: 'tool'; round: number; thought: string; tool: string; args: unknown; result: string; isError: boolean }
+  | { kind: 'final'; round: number; thought: string; answer: string };
+
+export type AgentEvent =
+  | { type: 'thinking'; round: number }
+  | { type: 'running_tool'; round: number; tool: string }
+  | { type: 'step'; step: Step };
+
+const ACTIONS: [string, ...string[]] = ['final', ...TOOLS.map((t) => t.name)];
+
+const DecisionSchema = z.object({
+  thought: z.string(),
+  action: z.enum(ACTIONS),
+  args: z.string(),
+  answer: z.string(),
+});
+
+const SYSTEM_PROMPT = `You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": JSON string of the tool args ("{}" if none), "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.`;
+
+function describeTools(): string {
+  return TOOLS.map((t) => `- ${t.name}: ${t.description} args: ${t.argsHelp}`).join('\n');
+}
+
+/** The whole transcript is resent every round so the LLM sees every earlier call and result. */
+function buildPrompt(query: string, history: Step[]): string {
+  const lines = [SYSTEM_PROMPT, `Tools:\n${describeTools()}`, `User: ${query}`];
+  for (const step of history) {
+    if (step.kind === 'tool') {
+      lines.push(
+        `Assistant thought: ${step.thought}`,
+        `Assistant tool call: ${step.tool}(${JSON.stringify(step.args)})`,
+        `Tool result${step.isError ? ' (ERROR)' : ''}: ${step.result}`,
+      );
+    }
+  }
+  lines.push(`Step ${history.length + 1} of ${MAX_STEPS}. What next?`);
+  return lines.join('\n\n');
+}
+
+async function runTool(tool: Tool | undefined, rawArgs: string, deps: ToolDeps): Promise<{ args: unknown; result: string; isError: boolean }> {
+  if (!tool) return { args: rawArgs, result: `Unknown tool. Available: ${TOOLS.map((t) => t.name).join(', ')}.`, isError: true };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawArgs || '{}');
+  } catch {
+    return { args: rawArgs, result: `Args were not valid JSON. Expected ${tool.argsHelp}.`, isError: true };
+  }
+  const checked = tool.schema.safeParse(parsed);
+  if (!checked.success) {
+    return { args: parsed, result: `Bad args for ${tool.name}. Expected ${tool.argsHelp}. ${checked.error.issues[0]?.message ?? ''}`, isError: true };
+  }
+  try {
+    const out = await tool.run(checked.data as never, deps);
+    return { args: checked.data, result: JSON.stringify(out).slice(0, 4500), isError: false };
+  } catch (e) {
+    return { args: checked.data, result: e instanceof Error ? e.message : String(e), isError: true };
+  }
+}
+
+export async function runAgent(opts: {
+  provider: LlmProvider;
+  deps: ToolDeps;
+  query: string;
+  onEvent: (event: AgentEvent) => void;
+  signal?: AbortSignal;
+}): Promise<Step[]> {
+  const { provider, deps, query, onEvent, signal } = opts;
+  const history: Step[] = [];
+
+  for (let round = 1; round <= MAX_STEPS; round++) {
+    onEvent({ type: 'thinking', round });
+    const { data } = await generateStructured(provider, DecisionSchema, buildPrompt(query, history), signal);
+
+    if (data.action === 'final') {
+      const step: Step = { kind: 'final', round, thought: data.thought, answer: data.answer || 'No verdict produced.' };
+      history.push(step);
+      onEvent({ type: 'step', step });
+      return history;
+    }
+
+    onEvent({ type: 'running_tool', round, tool: data.action });
+    const outcome = await runTool(TOOLS.find((t) => t.name === data.action), data.args, deps);
+    const step: Step = { kind: 'tool', round, thought: data.thought, tool: data.action, ...outcome };
+    history.push(step);
+    onEvent({ type: 'step', step });
+  }
+
+  const step: Step = {
+    kind: 'final',
+    round: MAX_STEPS,
+    thought: 'Step limit reached.',
+    answer: `Stopped after ${MAX_STEPS} steps without a verdict. Review the tool results above.`,
+  };
+  history.push(step);
+  onEvent({ type: 'step', step });
+  return history;
+}

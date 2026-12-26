@@ -17,7 +17,7 @@ export default defineConfig({
     description:
       'Local-first assistant that scans job application forms, maps them to your verified profile and fills them with your review.',
     minimum_chrome_version: '116',
-    permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
+    permissions: ['activeTab', 'scripting', 'storage', 'sidePanel', 'declarativeNetRequestWithHostAccess'],
     // Nothing is granted up front: pages are readable on demand through activeTab, and the
     // side panel can request broader access (all HTTPS sites or an ATS origin) at runtime.
     optional_host_permissions: [...ATS_HOST_PATTERNS, 'https://*/*'],

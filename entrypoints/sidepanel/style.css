@@ -76,3 +76,9 @@ table.fields tr:first-child td { border-top: 0; }
 .value { word-break: break-word; }
 .req { color: var(--danger); }
 .gate { max-width: 360px; margin: 40px auto; padding: 0 12px; }
+
+.spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.agent-result { margin: 4px 0 0; padding: 6px; background: #f8fafc; border-radius: 6px; font-size: 11px; white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto; }
+.agent-result.error { background: #fef2f2; color: #991b1b; }
+.agent-final { border-color: var(--primary); }

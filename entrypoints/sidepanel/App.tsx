@@ -8,9 +8,11 @@ import { AutofillTab } from './tabs/AutofillTab';
 import { ProfileTab } from './tabs/ProfileTab';
 import { ResumesTab } from './tabs/ResumesTab';
 import { SettingsTab } from './tabs/SettingsTab';
+import { VerifyTab } from './tabs/VerifyTab';
 
 const TABS = [
   { id: 'autofill', label: 'Autofill' },
+  { id: 'verify', label: 'Verify' },
   { id: 'profile', label: 'Profile' },
   { id: 'resumes', label: 'Resumes' },
   { id: 'answers', label: 'Answers' },
@@ -76,6 +78,7 @@ export function App() {
       </nav>
       <main className="content">
         {tab === 'autofill' && <AutofillTab storage={storage} onNavigate={setTab} onImportResume={goToProfileWithImport} />}
+        {tab === 'verify' && <VerifyTab storage={storage} />}
         {tab === 'profile' && <ProfileTab storage={storage} pendingImport={resumeImport} onImportConsumed={() => setResumeImport(null)} />}
         {tab === 'resumes' && <ResumesTab storage={storage} />}
         {tab === 'answers' && <AnswersTab storage={storage} />}
