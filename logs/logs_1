@@ -1,0 +1,223 @@
+Job Id: https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421
+
+LLM conversation logs (6 rounds)
+Round 1
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Step 1 of 6. What next?
+LLM response
+{"thought": "First, we need to verify the job posting in the active tab.", "action": "read_job_page", "args": {}, "answer": ""}
+Tool result: read_job_page({})
+{"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+Round 2
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Assistant thought: First, we need to verify the job posting in the active tab.
+
+Assistant tool call: read_job_page({})
+
+Tool result: {"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+
+Step 2 of 6. What next?
+LLM response
+{"thought": "The job posting provides a clear description of the role and responsibilities, which suggests a legitimate job posting.", "action": "check_apply_domain", "args": {"url": "https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421", "company": "Payoneer"}, "answer": ""}
+Tool result: check_apply_domain({"url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421","company":"Payoneer"})
+{"host":"www.payoneer.com","result":"matches_company"}
+Round 3
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Assistant thought: First, we need to verify the job posting in the active tab.
+
+Assistant tool call: read_job_page({})
+
+Tool result: {"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+
+Assistant thought: The job posting provides a clear description of the role and responsibilities, which suggests a legitimate job posting.
+
+Assistant tool call: check_apply_domain({"url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421","company":"Payoneer"})
+
+Tool result: {"host":"www.payoneer.com","result":"matches_company"}
+
+Step 3 of 6. What next?
+LLM response
+{"thought": "The job posting matches the company's domain, suggesting a legitimate job posting. However, we need to verify the user's skills and application history before making a final verdict.", "action": "match_my_skills", "args": {"requirements": ["Backend", "Distributed Systems", "AI/ML"]}, "answer": ""}
+Tool result: match_my_skills({"requirements":["Backend","Distributed Systems","AI/ML"]})
+{"matched":[],"missing":["Backend","Distributed Systems","AI/ML"],"matchPercent":0}
+Round 4
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Assistant thought: First, we need to verify the job posting in the active tab.
+
+Assistant tool call: read_job_page({})
+
+Tool result: {"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+
+Assistant thought: The job posting provides a clear description of the role and responsibilities, which suggests a legitimate job posting.
+
+Assistant tool call: check_apply_domain({"url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421","company":"Payoneer"})
+
+Tool result: {"host":"www.payoneer.com","result":"matches_company"}
+
+Assistant thought: The job posting matches the company's domain, suggesting a legitimate job posting. However, we need to verify the user's skills and application history before making a final verdict.
+
+Assistant tool call: match_my_skills({"requirements":["Backend","Distributed Systems","AI/ML"]})
+
+Tool result: {"matched":[],"missing":["Backend","Distributed Systems","AI/ML"],"matchPercent":0}
+
+Step 4 of 6. What next?
+LLM response
+{"thought": "The user's skills do not match the job requirements, and the user's application history is unknown. We need to check the user's application history before making a final verdict.", "action": "check_application_history", "args": {"company": "Payoneer"}, "answer": ""}
+Tool result: check_application_history({"company":"Payoneer"})
+{"found":false}
+Round 5
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Assistant thought: First, we need to verify the job posting in the active tab.
+
+Assistant tool call: read_job_page({})
+
+Tool result: {"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+
+Assistant thought: The job posting provides a clear description of the role and responsibilities, which suggests a legitimate job posting.
+
+Assistant tool call: check_apply_domain({"url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421","company":"Payoneer"})
+
+Tool result: {"host":"www.payoneer.com","result":"matches_company"}
+
+Assistant thought: The job posting matches the company's domain, suggesting a legitimate job posting. However, we need to verify the user's skills and application history before making a final verdict.
+
+Assistant tool call: match_my_skills({"requirements":["Backend","Distributed Systems","AI/ML"]})
+
+Tool result: {"matched":[],"missing":["Backend","Distributed Systems","AI/ML"],"matchPercent":0}
+
+Assistant thought: The user's skills do not match the job requirements, and the user's application history is unknown. We need to check the user's application history before making a final verdict.
+
+Assistant tool call: check_application_history({"company":"Payoneer"})
+
+Tool result: {"found":false}
+
+Step 5 of 6. What next?
+LLM response
+{"thought": "The user's skills do not match the job requirements, and the user's application history is unknown. We need to check the user's application history before making a final verdict.", "action": "check_application_history", "args": {"company": "Payoneer"}, "answer": "unknown"}
+Tool result: check_application_history({"company":"Payoneer"})
+{"found":false}
+Round 6
+Request sent to LLM (attempt 1)
+You are a job-posting verification agent inside a browser extension.
+Decide if the job in the user's active tab looks legitimate, whether the user fits it, and whether they already applied.
+Never guess facts you can look up: call a tool first. Base every claim on tool results.
+If a tool returns an error, read it and fix your next call or explain the limitation.
+Each turn, reply with JSON: {"thought": short reasoning, "action": a tool name or "final", "args": a JSON object matching that tool's schema, "answer": ""}.
+When you have enough evidence, set action to "final" and put the verdict in "answer": legitimacy (legit/suspicious/unknown), fit, already applied, and a next step, each with the evidence used. Use "unknown" if evidence is missing.
+
+Tools:
+- read_job_page: Reads the job posting open in the active browser tab (title, URL, visible text). args: {}
+- check_apply_domain: Checks whether a URL belongs to the company or to a known applicant tracking system (ATS). args: {"url": "<page url>", "company": "<company name>"}
+- match_my_skills: Compares job requirements against the user's saved profile skills. args: {"requirements": ["React", "5+ years TypeScript", ...]}
+- check_application_history: Looks up whether the user already applied to or started an application with a company. args: {"company": "<company name>"}
+
+User: Check the job posting in my active tab.
+
+Assistant thought: First, we need to verify the job posting in the active tab.
+
+Assistant tool call: read_job_page({})
+
+Tool result: {"text":"Skip to content\nPrincipal Engineer\n\nGurugram, India\n\nPlatform (Product & Technology Group)\n\nLinkedIn\nFacebook\nX\nLink\n\nAbout Payoneer\n\nFounded in 2005, Payoneer is the global financial platform that removes friction from doing business across borders, with a mission to connect the world’s underserved businesses to a rising global economy. We’re a community with over 2,500 colleagues all over the world, working to serve customers, and partners in over 190 countries and territories.\n\nBy taking the complexity out of the financial workflows–including everything from global payments and compliance to multi-currency and workforce management, to providing working capital and business intelligence–we give businesses the tools they need to work efficiently worldwide and grow with confidence.\n\nPrincipal Engineer – Backend\n\nAbout Payoneer\n\nPayoneer empowers businesses, professionals, and enterprises to participate in the global economy by enabling seamless cross-border payments and financial services. Our technology powers critical financial workflows at global scale, with a strong focus on reliability, security, scalability, and innovation.\n\nThe Opportunity\n\nWe are looking for a Principal Engineer – Backend to provide technical leadership across Payoneer's backend engineering organization and help shape the next generation of our distributed financial systems.\n\nThis is a high-impact individual contributor role for an engineer who combines deep expertise in distributed systems and backend architecture with strong product thinking and organizational influence.\n\nAs a Principal Engineer, you will work on some of Payoneer's most complex technical challenges, define architectural direction, drive engineering excellence, and enable multiple teams to build reliable, scalable, and resilient systems.\n\nThe role also requires an AI-first mindset in identifying opportunities to use AI and agentic technologies to improve how we build, operate, and evolve our products and engineering systems. You will also help explore and build systems using emerging protocols and technologies such as MCP (Model Context Protocol).\n\nWhat You'll Do\n\n• Define and drive the technical and architectural vision for large-scale backend systems and distributed platforms.\n• Design and build highly scalable, resilient, secure, and fault-tolerant distributed systems supporting Payoneer's global financial infrastructure.\n• Solve complex technical problems spanning multiple systems, services, teams, and domains.\n• Drive architectural decisions and establish engineering patterns, standards, and best practices across teams.\n• Lead the evolution of backend platforms toward greater scalability, reliability, observability, performance, and developer productivity.\n• Act as a technical leader and trusted advisor to engineering leadership, product leaders, and other stakeholders.\n• Work closely with engineering teams to identify and address systemic technical challenges and technical debt.\n• Champion an AI-first approach to software engineering, identifying opportunities to leverage LLMs, AI agents, automation, and intelligent developer tooling across the software development lifecycle.\n• Explore, prototype, and drive adoption of emerging AI technologies, including MCP (Model Context Protocol) and agent-based architectures, where they can create meaningful business or engineering value.\n• Partner with teams across engineering, product, security, infrastructure, data, and other functions to solve complex cross-domain problems.\n• Influence technical strategy across multiple engineering teams and organizational boundaries, without relying solely on direct authority.\n• Mentor and coach engineering leads, senior engineers, and architects, helping raise the technical bar across the organization.\n• Help develop the next generation of technical leaders through architecture reviews, design discussions, technical mentorship, and knowledge sharing.\n• Establish and promote practices around engineering","title":"Principal Engineer | Payoneer Careers","url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421"}
+
+Assistant thought: The job posting provides a clear description of the role and responsibilities, which suggests a legitimate job posting.
+
+Assistant tool call: check_apply_domain({"url":"https://www.payoneer.com/careers/position/8211155/?gh_jid=8211155&gh_src=11e459421","company":"Payoneer"})
+
+Tool result: {"host":"www.payoneer.com","result":"matches_company"}
+
+Assistant thought: The job posting matches the company's domain, suggesting a legitimate job posting. However, we need to verify the user's skills and application history before making a final verdict.
+
+Assistant tool call: match_my_skills({"requirements":["Backend","Distributed Systems","AI/ML"]})
+
+Tool result: {"matched":[],"missing":["Backend","Distributed Systems","AI/ML"],"matchPercent":0}
+
+Assistant thought: The user's skills do not match the job requirements, and the user's application history is unknown. We need to check the user's application history before making a final verdict.
+
+Assistant tool call: check_application_history({"company":"Payoneer"})
+
+Tool result: {"found":false}
+
+Assistant thought: The user's skills do not match the job requirements, and the user's application history is unknown. We need to check the user's application history before making a final verdict.
+
+Assistant tool call: check_application_history({"company":"Payoneer"})
+
+Tool result: {"found":false}
+
+Step 6 of 6. What next?
+LLM response
+{"thought": "The user's skills do not match the job requirements, and the user's application history is unknown. We need to inform the user that they do not fit the job and suggest next steps.", "action": "final", "args": {}, "answer": ""}

@@ -30,6 +30,13 @@ export interface StructuredResult<T> {
   latencyMs: number;
 }
 
+export interface StructuredAttemptEvent {
+  phase: 'request' | 'response';
+  attempt: number;
+  prompt: string;
+  response?: string;
+}
+
 export class StructuredGenerationError extends Error {
   constructor(
     message: string,
@@ -324,6 +331,7 @@ export async function generateStructured<T>(
   schema: z.ZodType<T>,
   prompt: string,
   signal?: AbortSignal,
+  onAttempt?: (event: StructuredAttemptEvent) => void,
 ): Promise<StructuredResult<T>> {
   const apiSchema = jsonSchema(schema);
   const started = performance.now();
@@ -331,11 +339,12 @@ export async function generateStructured<T>(
   let usage: Usage = EMPTY_USAGE;
   let validationError = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const result = await provider.generateJson(
-      attempt === 1 ? prompt : `${prompt}\n\nYour previous response failed validation: ${validationError}\nReturn corrected JSON only.`,
-      apiSchema,
-      signal,
-    );
+    const attemptPrompt = attempt === 1
+      ? prompt
+      : `${prompt}\n\nYour previous response failed validation: ${validationError}\nReturn corrected JSON only.`;
+    onAttempt?.({ phase: 'request', attempt, prompt: attemptPrompt });
+    const result = await provider.generateJson(attemptPrompt, apiSchema, signal);
+    onAttempt?.({ phase: 'response', attempt, prompt: attemptPrompt, response: result.text });
     usage = {
       inputTokens: usage.inputTokens + result.usage.inputTokens,
       outputTokens: usage.outputTokens + result.usage.outputTokens,

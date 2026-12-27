@@ -82,3 +82,6 @@ table.fields tr:first-child td { border-top: 0; }
 .agent-result { margin: 4px 0 0; padding: 6px; background: #f8fafc; border-radius: 6px; font-size: 11px; white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto; }
 .agent-result.error { background: #fef2f2; color: #991b1b; }
 .agent-final { border-color: var(--primary); }
+.agent-logs { margin-bottom: 10px; }
+.agent-log + .agent-log { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.agent-log > .small { margin-top: 6px; }
