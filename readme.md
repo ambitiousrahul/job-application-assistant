@@ -9,6 +9,7 @@ A local-first Chrome extension that helps you complete job application forms usi
 - Fill supported text, choice, and file-upload fields. Existing text values are left unchanged.
 - Store profile details, answers, resumes, cover letters, settings, and application records in an encrypted local vault.
 - Import resume details for review before applying selected fields to your profile.
+- Verify a live job posting in the active tab with a tool-using AI agent that compares the role with your profile and application history.
 - Optionally use OpenAI, Azure OpenAI, Google Gemini, or Ollama for supported AI-assisted tasks.
 - Request access to websites when needed rather than granting broad page access up front.
 
@@ -54,7 +55,8 @@ The Chrome build is written to `.output/chrome-mv3`. To load a built extension m
 3. Add your profile, reusable answers, and any resume or cover-letter files you want available.
 4. Configure an AI provider in Settings only if you want to use AI-assisted features.
 5. On a job application page, scan the form, review the proposed mappings, and choose to fill it.
-6. Review the page and resolve any remaining validation issues yourself before submitting on the employer's website.
+6. Open the **Verify** tab to inspect the active job posting, check its application domain and your skill fit, and review an agent verdict. The agent shows every tool call and result.
+7. Review the page and resolve any remaining validation issues yourself before submitting on the employer's website.
 
 The extension requests page access when you start using it on a site. You can grant access through Chrome's extension controls or the extension settings.
 
@@ -75,6 +77,7 @@ AI features send the relevant prompt and input data to the configured provider. 
 - `src/storage/` — IndexedDB access, encryption, and vault-backed repositories.
 - `src/documents/` — resume/cover-letter storage and resume parsing.
 - `src/llm/` — provider integrations and structured AI generation.
+- `src/agent/` — the Verify agent loop, tool registry, schemas, and application-check tools.
 - `tests/` — unit, benchmark, and browser end-to-end tests.
 
 See [architecture.md](./architecture.md) for component responsibilities and data flows.
